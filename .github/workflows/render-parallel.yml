@@ -1,0 +1,120 @@
+name: render-parallel
+
+# Render pixelfx effects on many GitHub machines at once.
+# Each machine takes a balanced share of the effects (tools/shard.mjs), renders them,
+# and uploads its share; a last job gathers everything into one download: "pixelfx-renders".
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Effects: "*" for all, a category (fire), ids or patterns, comma separated (fire/torch,ice/*)'
+        default: "*"
+      formats:
+        description: "What to make besides the contact sheet: sheet gif mp4 (space separated)"
+        default: "sheet gif"
+      machines:
+        description: "How many machines (free plan: up to 19, plus 1 for the merge job = 20)"
+        default: "19"
+      opts:
+        description: 'Options JSON passed to every effect, e.g. {"palette":["#102","#215","#43a","#8cf","#fff"]} (empty = none)'
+        default: ""
+      extra:
+        description: "Extra render.mjs flags, e.g. --scale 4 --bg none --seed 7 (empty = none)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      pieces: ${{ steps.p.outputs.pieces }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: p
+        env:
+          TARGET: ${{ inputs.target }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          n=$(( MACHINES > 0 ? MACHINES : 1 ))
+          total=$(node tools/shard.mjs "$TARGET" --of 1 --shard 0 | grep -c . || true)
+          (( n > total && total > 0 )) && n=$total
+          echo "effects: $total, machines: $n"
+          node tools/shard.mjs "$TARGET" --of "$n" --plan
+          echo "pieces=$(node -e "console.log(JSON.stringify([...Array($n).keys()]))")" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        piece: ${{ fromJSON(needs.plan.outputs.pieces) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ffmpeg (only for gif / mp4)
+        if: contains(inputs.formats, 'gif') || contains(inputs.formats, 'mp4')
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: render
+        env:
+          TARGET: ${{ inputs.target }}
+          FORMATS: ${{ inputs.formats }}
+          OPTS: ${{ inputs.opts }}
+          EXTRA: ${{ inputs.extra }}
+          PIECE: ${{ matrix.piece }}
+          PIECES: ${{ needs.plan.outputs.pieces }}
+        run: |
+          n=$(node -e "console.log(JSON.parse(process.env.PIECES).length)")
+          mapfile -t ids < <(node tools/shard.mjs "$TARGET" --of "$n" --shard "$PIECE")
+          flags=()
+          for f in $FORMATS; do case "$f" in sheet|gif|mp4|all) flags+=("--$f");; esac; done
+          [ -n "$OPTS" ] && flags+=(--opts "$OPTS")
+          read -r -a extra <<< "$EXTRA"
+          start=$(date +%s)
+          node tools/render.mjs "${ids[@]}" "${flags[@]}" "${extra[@]}"
+          secs=$(( $(date +%s) - start ))
+          echo "piece $PIECE: ${#ids[@]} effects: ${secs}s" | tee "records/_piece-$PIECE.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: piece-${{ matrix.piece }}
+          path: records/
+          retention-days: 3
+
+  merge:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: piece-*
+          merge-multiple: true
+          path: records
+      - name: summary
+        run: |
+          {
+            echo "## pixelfx render"
+            echo
+            echo "effects rendered: $(find records -name contact.png | wc -l)"
+            echo
+            echo '```'
+            cat records/_piece-*.txt 2>/dev/null | sort -t' ' -k2 -n
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f records/_piece-*.txt
+          du -sh records
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixelfx-renders
+          path: records/
+          retention-days: 30
