@@ -232,6 +232,9 @@ import * as transitions_pixel_dissolve from "./transitions/pixel-dissolve.js";
 import * as transitions_shatter_wipe from "./transitions/shatter-wipe.js";
 import * as transitions_slash_wipe from "./transitions/slash-wipe.js";
 import * as transitions_star_iris from "./transitions/star-iris.js";
+import * as topdown_acid_splash from "./topdown/acid-splash.js";
+import * as topdown_blood_splat from "./topdown/blood-splat.js";
+import * as topdown_explosion from "./topdown/explosion.js";
 import * as critters_bat from "./critters/bat.js";
 import * as critters_bird from "./critters/bird.js";
 import * as critters_butterfly from "./critters/butterfly.js";
@@ -480,6 +483,9 @@ export const effects = {
   "transitions/shatter-wipe": transitions_shatter_wipe,
   "transitions/slash-wipe": transitions_slash_wipe,
   "transitions/star-iris": transitions_star_iris,
+  "topdown/acid-splash": topdown_acid_splash,
+  "topdown/blood-splat": topdown_blood_splat,
+  "topdown/explosion": topdown_explosion,
   "critters/bat": critters_bat,
   "critters/bird": critters_bird,
   "critters/butterfly": critters_butterfly,

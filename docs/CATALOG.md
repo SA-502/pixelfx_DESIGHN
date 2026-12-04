@@ -1,6 +1,6 @@
 # Catalog
 
-244 effects in 21 categories. Every one is a file in
+247 effects in 22 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -374,6 +374,16 @@ wipes, irises, dissolves.
 | Shatter wipe | `transitions/shatter-wipe` | one-shot 2.8s | 320×180 | A dark glass pane drops over the screen and bounces; cracks race out from an impact with a flash, then it bursts into tumbling glass shards with lit edges that fall away. |
 | Slash wipe | `transitions/slash-wipe` | one-shot 1.7s | 320×180 | A white-hot blade edge slices across the screen, light ahead of it and sparks spraying back over the cover; a second cut flashes through and the cover splits apart. |
 | Star iris | `transitions/star-iris` | one-shot 2.2s | 320×180 | A five-point star iris spins shut on the middle of the screen, its gold rim lit and its tips twinkling and shedding motes; it closes on a glint and spins open again from a flash. |
+
+## top-down
+
+seen from straight above: blasts, splats and puddles for twin-stick games.
+
+| effect | id | | size | what it does |
+|---|---|---|---|---|
+| Top-down acid splash | `topdown/acid-splash` | one-shot 3.6s | 176×176 | Seen from above: a gob of acid bursts on the floor, beads spray out and spatter, a glowing puddle spreads, boils and etches the floor, pale steam drifts off, then it eats itself away. |
+| Top-down blood splat | `topdown/blood-splat` | one-shot 2.2s | 144×104 | Seen from above: a hit throws a red mist and a cone of drops the way the shot was going; they spatter in streaks round a glossy splat that darkens as it sets, then fades. |
+| Top-down explosion | `topdown/explosion` | one-shot 3.4s | 224×224 | A blast seen from above: a white flash, a shock ring across the floor, a fireball cooling into smoke, a rolling ring of dust, rocks and brands thrown clear, a scorch that cools. |
 
 ## critters
 

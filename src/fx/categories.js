@@ -21,5 +21,6 @@ export const categories = [
   { id: "ui", name: "ui", blurb: "level ups, numbers, toasts, countdowns" },
   { id: "pickups", name: "pickups", blurb: "coins, gems, chests, potions" },
   { id: "transitions", name: "transitions", blurb: "wipes, irises, dissolves" },
+  { id: "topdown", name: "top-down", blurb: "seen from straight above: blasts, splats and puddles for twin-stick games" },
   { id: "critters", name: "critters", blurb: "slimes, bats, ghosts, frogs" },
 ];
